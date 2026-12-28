@@ -63,6 +63,7 @@ void usage()
     fprintf(stderr, "     11:        7200 no FEC\n");
     fprintf(stderr, "     12:        8000 no FEC\n");
     fprintf(stderr, "     13:        9600 no FEC\n");
+    fprintf(stderr, "     14:        4800x3600 (e.g. Inmarsat Aero-C, AMBE-1000 rate index 2)\n");
     fprintf(stderr, "  -g <num>      linear gain applied to output (decoder - default 1.0)\n");
     fprintf(stderr, "\n");
 }
@@ -117,7 +118,7 @@ int main(int argc, char **argv)
         case 'f':
             int formatNum;
             sscanf(optarg, "%d", &formatNum);
-            if ((formatNum >= 0) && (formatNum <= 13))
+            if ((formatNum >= 0) && (formatNum <= 14))
             {
                 dvRate = (SerialDV::DVRate) formatNum;
             }

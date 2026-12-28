@@ -36,6 +36,7 @@ const unsigned char DV3000_TYPE_CONTROL = 0x00U;
 const unsigned char DV3000_TYPE_AMBE    = 0x01U;
 const unsigned char DV3000_TYPE_AUDIO   = 0x02U;
 
+const unsigned char DV3000_CONTROL_RATET  = 0x09U;
 const unsigned char DV3000_CONTROL_RATEP  = 0x0AU;
 const unsigned char DV3000_CONTROL_GAIN   = 0x4BU;
 const unsigned char DV3000_CONTROL_PRODID = 0x30U;
@@ -63,6 +64,12 @@ const unsigned char DV3000_REQ_8000_RATEP[]        = {DV3000_START_BYTE, 0x00U, 
 const unsigned char DV3000_REQ_9600_RATEP[]        = {DV3000_START_BYTE, 0x00U, 0x0DU, DV3000_TYPE_CONTROL, DV3000_CONTROL_RATEP, 0x04U, 0xC0U, 0x09U, 0x86U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x39U, 0xC0U};
 const unsigned int DV3000_REQ_RATEP_LEN = 17U;
 
+// AMBE-3000F manual Table 42 (PKT_RATET) and Table 119 (rate index 2):
+// AMBE-1000 compatible rate: 4800 bps total, 3600 bps speech, 1200 bps FEC
+// Used by Inmarsat Aero-C voice
+const unsigned char DV3000_REQ_4800X3600_RATET[]   = {DV3000_START_BYTE, 0x00U, 0x02U, DV3000_TYPE_CONTROL, DV3000_CONTROL_RATET, 0x02U};
+const unsigned int DV3000_REQ_RATET_LEN = 6U;
+
 const unsigned char DV3000_REQ_GAIN[] = {DV3000_START_BYTE, 0x00U, 0x03U, DV3000_TYPE_CONTROL, DV3000_CONTROL_GAIN}; // followed by 1 byte input gain and 1 byte output gain
 const unsigned int DV3000_REQ_GAIN_LEN = 5U;
 
@@ -89,7 +96,8 @@ typedef enum
     DVRate6400,
     DVRate7200,
     DVRate8000,
-    DVRate9600
+    DVRate9600,
+    DVRate4800x3600  //!< Inmarsat Aero-C voice: AMBE-1000 compatible rate index 2 (4800 total: 3600 speech + 1200 FEC)
 } DVRate;
 
 class SERIALDV_API DVController
@@ -136,6 +144,7 @@ private:
         RESP_NONE,
         RESP_ERROR,
         RESP_RATEP,
+        RESP_RATET,
         RESP_NAME,
         RESP_AMBE,
         RESP_AUDIO,

@@ -186,6 +186,9 @@ unsigned short DVController::getNbMbeBytes(DVRate mbeRate)
     case DVRate9600:
         return 24;
         break;
+    case DVRate4800x3600:
+        return 12;
+        break;
     default:
         return 0;
     }
@@ -229,6 +232,9 @@ unsigned char DVController::getNbMbeBits(DVRate mbeRate)
         break;
     case DVRate9600:
         return 192;
+        break;
+    case DVRate4800x3600:
+        return 96;
         break;
     default:
         return 0;
@@ -385,6 +391,7 @@ bool DVController::setRate(DVRate rate)
     }
 
     const unsigned char *ratepStr;
+    unsigned int ratepLen = DV3000_REQ_RATEP_LEN;
 
     switch(rate)
     {
@@ -445,11 +452,17 @@ bool DVController::setRate(DVRate rate)
         m_currentNbMbeBits = 192;
         m_currentNbMbeBytes = 24;
         break;
+    case DVRate4800x3600:
+        ratepStr = DV3000_REQ_4800X3600_RATET;
+        ratepLen = DV3000_REQ_RATET_LEN;
+        m_currentNbMbeBits = 96;
+        m_currentNbMbeBytes = 12;
+        break;
     default:
         return true;
     }
 
-    m_serial->write(ratepStr, DV3000_REQ_RATEP_LEN);
+    m_serial->write(ratepStr, ratepLen);
 
     unsigned char buffer[DataController::BUFFER_LENGTH];
     RESP_TYPE type = getResponse(buffer, DataController::BUFFER_LENGTH);
@@ -459,7 +472,7 @@ bool DVController::setRate(DVRate rate)
         fprintf(stderr, "DVController::setRate: serial device error\n");
         return false;
     }
-    else if (type == RESP_RATEP)
+    else if ((type == RESP_RATEP) || (type == RESP_RATET))
     {
         fprintf(stderr, "DVController::setRate (%d): OK\n", (int) rate);
         return true;
@@ -598,6 +611,10 @@ DVController::RESP_TYPE DVController::getResponse(unsigned char* buffer, unsigne
         else if (buffer[4] == DV3000_CONTROL_RATEP)
         {
             return RESP_RATEP;
+        }
+        else if (buffer[4] == DV3000_CONTROL_RATET)
+        {
+            return RESP_RATET;
         }
         else if (buffer[4] == DV3000_CONTROL_GAIN)
         {
